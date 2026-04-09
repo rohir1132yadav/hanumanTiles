@@ -1,70 +1,304 @@
 import ProductCard from "./ProductCard";
 
 const products = [
-  // 🟢 DESIGN TILES (Image 3)
-  { name: "Emillia Beige Endless", price: 640, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c" },
-  { name: "Oryan White", price: 640, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1615874959474-d609969a20ed" },
-  { name: "Black Crystal", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511" },
-  { name: "Bluroma Statuario Endless", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0" },
-  { name: "Brilliant White", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1582582494700-1d2f91c5b7f2" },
-  { name: "Gold Mural Endless", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c" },
-  { name: "Kama Ocean Endless", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1505691723518-36a5ac3b2d4d" },
-  { name: "Paullo Silver Endless", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1618220179428-22790b461013" },
-  { name: "Rosaliya Crema", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511" },
-  { name: "Selva Onyx Gold", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c" },
-  { name: "White Onyx", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1615874959474-d609969a20ed" },
-  { name: "Imperan Brown", price: 750, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0" },
-  { name: "Imperan Fossil", price: 750, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1582582494700-1d2f91c5b7f2" },
-  { name: "Basswood Brown", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511" },
-  { name: "Butternut Tawny", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c" },
-  { name: "Cemento Slate Ice - Matt", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1618220179428-22790b461013" },
-  { name: "Sandy Crema", price: 580, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1505691723518-36a5ac3b2d4d" },
-  { name: "Green Venato Statuario", price: 640, size: "600x1200 mm", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c" },
+  {
+    name: "Emillia Beige Endless",
+    price: 640,
+    size: "600x1200 mm",
+    img: "/images/tiles/t18.jpeg",
+    hoverImg: "/images/tiles/t1818.jpeg"
+  },
+  {
+    name: "Oryan White",
+    price: 640,
+    size: "600x1200 mm",
+    img: "/images/tiles/t4.jpeg",
+    hoverImg: "/images/tiles/t44.jpeg"
+  },
+  {
+    name: "Black Crystal",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t1.jpeg",
+    hoverImg: "/images/tiles/t11.jpeg"
+  },
+  {
+    name: "Bluroma Statuario Endless",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t24.jpeg",
+    hoverImg: "/images/tiles/t2424.jpeg"
+  },
+  {
+    name: "Brilliant White",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t3.jpeg",
+    hoverImg: "/images/tiles/t33.jpeg"
+  },
+  {
+    name: "Gold Mural Endless",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t5.jpeg",
+    hoverImg: "/images/tiles/t55.jpeg"
+  },
+  {
+    name: "Kama Ocean Endless",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t16.jpeg",
+    hoverImg: "/images/tiles/t1616.jpeg"
+  },
+  {
+    name: "Paullo Silver Endless",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t14.jpeg",
+    hoverImg: "/images/tiles/t1414.jpeg"
+  },
+  {
+    name: "Rosaliya Crema",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t8.jpeg",
+    hoverImg: "/images/tiles/t88.jpeg"
+  },
+  {
+    name: "Selva Onyx Gold",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t7.jpeg",
+    hoverImg: "/images/tiles/t77.jpeg"
+  },
+  {
+    name: "White Onyx",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t17.jpeg",
+    hoverImg: "/images/tiles/t1717.jpeg"
+  },
+  {
+    name: "Imperan Brown",
+    price: 750,
+    size: "600x1200 mm",
+    img: "/images/tiles/t12.jpeg",
+    hoverImg: "/images/tiles/t1212.jpeg"
+  },
+  {
+    name: "Imperan Fossil",
+    price: 750,
+    size: "600x1200 mm",
+    img: "/images/tiles/t21.jpeg",
+    hoverImg: "/images/tiles/t2121.jpeg"
+  },
+  {
+    name: "Basswood Brown",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t19.jpeg",
+    hoverImg: "/images/tiles/t1919.jpeg"
+  },
+  {
+    name: "Butternut Tawny",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t10.jpeg",
+    hoverImg: "/images/tiles/t1010.jpeg"
+  },
+  {
+    name: "Cemento Slate Ice - Matt",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t2.jpeg",
+    hoverImg: "/images/tiles/t22.jpeg"
+  },
+  {
+    name: "Sandy Crema",
+    price: 580,
+    size: "600x1200 mm",
+    img: "/images/tiles/t20.jpeg",
+    hoverImg: "/images/tiles/t2020.jpeg"
+  },
+  {
+    name: "Green Venato Statuario",
+    price: 640,
+    size: "600x1200 mm",
+    img: "/images/tiles/t6.jpeg",
+    hoverImg: "/images/tiles/t66.jpeg"
+  },
 
-  // 🔵 CODE TILES (Image 2 → 2x2 tiles)
-  { name: "312 134 A", price: 100, size: "2x2 ft", img: "https://images.unsplash.com/photo-1615874959474-d609969a20ed" },
-  { name: "340 133 A", price: 70, size: "2x2 ft", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0" },
-  { name: "341 132 A", price: 101, size: "2x2 ft", img: "https://images.unsplash.com/photo-1582582494700-1d2f91c5b7f2" },
-  { name: "705 133 A", price: 114, size: "2x2 ft", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511" },
-  { name: "1001 Matt ZX", price: 104, size: "2x2 ft", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c" },
-  { name: "2222 ZX", price: 100, size: "2x2 ft", img: "https://images.unsplash.com/photo-1618220179428-22790b461013" },
-  { name: "2264 ZX", price: 50, size: "2x2 ft", img: "https://images.unsplash.com/photo-1505691723518-36a5ac3b2d4d" },
-  { name: "2401 ZX", price: 50, size: "2x2 ft", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c" },
-  { name: "2406 ZX", price: 66, size: "2x2 ft", img: "https://images.unsplash.com/photo-1615874959474-d609969a20ed" },
-  { name: "2407 ZX", price: 50, size: "2x2 ft", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0" },
-  { name: "2514 ZX", price: 111, size: "2x2 ft", img: "https://images.unsplash.com/photo-1582582494700-1d2f91c5b7f2" },
+  // 🔵 2*2 FT TILES
+  {
+    name: "312 134 A",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t9.jpeg",
+    hoverImg: "/images/tiles/2t99.jpeg"
+  },
+  {
+    name: "340 133 A",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t10.jpeg",
+    hoverImg: "/images/tiles/2t1010.jpeg"
+  },
+  {
+    name: "341 132 A",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t2.jpeg",
+    hoverImg: "/images/tiles/2t22.jpeg"
+  },
 
-  // 🟡 STAIR TILES (Image 1)
-  { name: "Tile 43", price: 51, size: "Stair Tile", img: "https://images.unsplash.com/photo-1505691938895-1758d7feb511" },
-  { name: "Tile 44", price: 51, size: "Stair Tile", img: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c" },
-  { name: "Tile 12", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1618220179428-22790b461013" },
-  { name: "Tile 34", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1505691723518-36a5ac3b2d4d" },
-  { name: "Tile 39", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c" },
-  { name: "Tile 08", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1615874959474-d609969a20ed" },
-  { name: "Tile 16", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0" },
-  { name: "Tile 09", price: 60, size: "Stair Tile", img: "https://images.unsplash.com/photo-1582582494700-1d2f91c5b7f2" },
+   {
+    name: "705 133 A",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t8.jpeg",
+    hoverImg: "/images/tiles/2t88.jpeg"
+  },
+  {
+    name: "1001 Matt ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t1.jpeg",
+    hoverImg: "/images/tiles/2t11.jpeg"
+  },
+  {
+    name: "2222 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t13.jpeg",
+    hoverImg: "/images/tiles/2t1313.jpeg"
+  },
+  {
+    name: "2264 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t7.jpeg",
+    hoverImg: "/images/tiles/2t77.jpeg"
+  },
+  {
+    name: "2401 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t5.jpeg",
+    hoverImg: "/images/tiles/2t55.jpeg"
+  },
+  {
+    name: "2406 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t6.jpeg",
+    hoverImg: "/images/tiles/2t66.jpeg"
+  },
+  {
+    name: "2407 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t14.jpeg",
+    hoverImg: "/images/tiles/2t1414.jpeg"
+  },
+  {
+    name: "2514 ZX",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t3.jpeg",
+    hoverImg: "/images/tiles/2t33.jpeg"
+  },
+  {
+    name: "LEF Fabrica Creama",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t4.jpeg",
+    hoverImg: "/images/tiles/2t44.jpeg"
+  },
+  {
+    name: "LEF Vega Brown",
+    price: 500,
+    size: "2x2 ft",
+    img: "/images/tiles/2t12.jpeg",
+    hoverImg: "/images/tiles/2t1212.jpeg"
+  },
+
+  // 🟡 STAIR TILES
+  {
+    name: "Tile 43",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts1.jpeg",
+    hoverImg: "/images/tiles/ts11.jpeg"
+  },
+  {
+    name: "Tile 44",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts7.jpeg",
+    hoverImg: "/images/tiles/ts77.jpeg"
+  },
+  {
+    name: "Tile 12",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts6.jpeg",
+    hoverImg: "/images/tiles/ts66.jpeg"
+  },
+  {
+    name: "Tile 34",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts3.jpeg",
+    hoverImg: "/images/tiles/ts33.jpeg"
+  },
+  {
+    name: "Tile 39",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts2.jpeg",
+    hoverImg: "/images/tiles/ts22.jpeg"
+  },
+  {
+    name: "Tile 08",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts5.jpeg",
+    hoverImg: "/images/tiles/ts55.jpeg"
+  },
+  {
+    name: "Tile 16",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts4.jpeg",
+    hoverImg: "/images/tiles/ts44.jpeg"
+  },
+  {
+    name: "Tile 09",
+    price: 1200,
+    size: "Stair Tile",
+    img: "/images/tiles/ts8.jpeg",
+    hoverImg: "/images/tiles/ts88.jpeg"
+  }
 ];
-
 
 const ProductGrid = () => {
   return (
-    <div className="bg-gray-100 min-h-screen p-4">
-      {/* Top */}
+    <div className="bg-gray-100 w-full">
+      {/* Header */}
       <div className="mb-4">
         <p className="text-sm text-gray-500">Home &gt; Tiles</p>
         <h1 className="text-3xl font-semibold">Tiles</h1>
-        <p> Tiles are slowly becoming the most popular choice for floors and walls thanks to their longevity and ease of maintenance. Hanuman Tiles has a large number of tiles available in different materials, designs, colours, shapes, sizes, and finishes.
-
-Available in various different finishes, matte finish and glossy finish tiles are the most popular choices amongst buyers. The home tiles are also available in various sizes, ranging from large 800x1600mm, 800X2400 to small 200x300mm to plank-sized 200x1200mm.</p>
-        <p className="text-gray-600 text-sm mt-1">Showing 4209 results</p>
+        <p className="text-sm text-gray-600 mt-2">
+          Tiles are becoming popular for floors and walls due to durability and easy maintenance.
+        </p>
       </div>
-    <div className="flex-1">
+
+      {/* Grid */}
       <div className="grid grid-cols-3 gap-6">
         {products.map((item, i) => (
           <ProductCard key={i} product={item} />
         ))}
       </div>
-    </div>
     </div>
   );
 };

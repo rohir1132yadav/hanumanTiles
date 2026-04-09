@@ -105,6 +105,7 @@ export default function Contact() {
           <span className="bg-white text-black px-2 py-1 rounded text-xs">Paytm</span>
         </div>
       </div>
+      
     </div>
   );
 }

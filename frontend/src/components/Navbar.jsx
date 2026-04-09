@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
   Search,
   Phone,
@@ -9,7 +10,9 @@ import {
   Globe
 } from "lucide-react";
 
+
 export default function Navbar() {
+  const navigate = useNavigate(); 
   const items = [
     "All Tiles",
     "Floor Tiles",
@@ -93,7 +96,15 @@ export default function Navbar() {
             
           </div>
           {/* Profile */}
-          <div className="flex items-center gap-1 cursor-pointer hover:text-orange-400">
+          <div className="flex items-center gap-1 cursor-pointer hover:text-orange-400"
+          onClick={() => {
+            const role = localStorage.getItem("role");
+
+           if (role === "admin") navigate("/admin");
+           else if (role === "user") navigate("/");
+           else navigate("/login");
+           }}
+          >
             <User size={20} />
           </div>
 

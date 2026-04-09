@@ -1,24 +1,24 @@
 const ProductCard = ({ product }) => {
   return (
-    <div className="bg-white rounded-lg shadow hover:shadow-lg transition p-3">
+    <div className="bg-white rounded-lg  shadow hover:shadow-lg transition p-3">
 
-      {/* Image */}
-      <div className="relative">
+      {/* Image Section */}
+      <div className="relative overflow-hidden rounded group">
+
+        {/* Main Image */}
         <img
           src={product.img}
-          alt=""
-          className="w-full h-48 object-cover rounded"
+          alt={product.name}
+          className="w-full h-150 object-cover transition duration-500 group-hover:scale-110 group-hover:opacity-0"
         />
 
-        {/* overlay buttons 
-        <button className="absolute left-2 bottom-2 bg-white px-2 py-1 text-xs rounded shadow">
-          Find Similar
-        </button>
+        {/* Hover Image */}
+        <img
+          src={product.hoverImg || product.img}
+          alt={product.name}
+          className="w-full h-150 object-cover absolute top-0 left-0 opacity-0 transition duration-500 group-hover:opacity-100 group-hover:scale-110"
+        />
 
-        <button className="absolute right-2 bottom-2 bg-gray-200 px-2 py-1 text-xs rounded">
-          Try in my room
-        </button>
-        */}
       </div>
 
       {/* Content */}
@@ -28,24 +28,12 @@ const ProductCard = ({ product }) => {
         </h3>
 
         <p className="text-sm mt-1">
-          MRP ₹ {product.price} / Sq.ft
+          MRP ₹ {product.price} / Box
         </p>
 
         <p className="text-xs text-gray-500 mt-1">
           Size {product.size}
         </p>
-
-        {/* Buttons 
-        <div className="flex justify-between items-center mt-3">
-          <button className="border px-2 py-1 text-xs rounded">
-            View in 3D
-          </button>
-
-          <span className="text-green-500 text-xs">
-            ● Limited Stock
-          </span>
-        </div>
-        */}
 
         <button className="bg-green-600 text-white w-full mt-3 py-2 rounded hover:bg-green-700">
           Add to cart

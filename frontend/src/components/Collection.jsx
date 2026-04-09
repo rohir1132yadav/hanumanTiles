@@ -31,23 +31,23 @@ export default function Collection() {
   ];
 
   return (
-    <div className="p-10 bg-gray-100">
-      <h2 className="text-3xl font-semibold text-center mb-8">
-        Our Categories
+    <div className="p-10 bg-gray-100 ">
+      <h2 className="text-3xl  font-semibold text-center mb-8">
+        Our Products
       </h2>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4   gap-6">
         {features.map((item, i) => (
           <div
             key={i}
             onClick={() => navigate(item.link)}
             className="bg-white rounded-xl shadow hover:shadow-xl transition overflow-hidden group cursor-pointer"
           >
-            <div className="overflow-hidden">
+            <div className="overflow-hidden ">
               <img
                 src={item.img}
                 alt={item.title}
-                className="w-full h-40 object-cover group-hover:scale-110 transition duration-300"
+                className="w-full h-90 object-cover group-hover:scale-110 transition duration-300"
               />
             </div>
 
@@ -60,6 +60,7 @@ export default function Collection() {
           </div>
         ))}
       </div>
+      
     </div>
   );
 }

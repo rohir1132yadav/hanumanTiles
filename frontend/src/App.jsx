@@ -8,11 +8,24 @@ import MarblePage from "./components/MarblepageLayout/MarblePage";
 import GranitePage from "./components/GranitepageLayout/GranitePage";
 import SanitaryPage from "./components/SanitaryWareLayout/SanitaryPage";
 import Gallery from "./components/Gallery";
+import ChatPopup from "./components/ChatPopup";
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Admin from "./pages/Admin";
+import Register from "./pages/Register";
 
 function App() {
   return (
     <>
-      <Navbar />
+      
+      <Routes>
+        <Route path="/" element={<Navbar />} />
+        <Route path="/Register" element={<Register />} />
+        
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/Home" element={<Home />} />
+      </Routes>
       <CategoryBar />
 
       <Routes>
@@ -26,7 +39,7 @@ function App() {
       </Routes>
       <Gallery />
       <Contact />
-      
+      <ChatPopup />
     </>
   );
 }
