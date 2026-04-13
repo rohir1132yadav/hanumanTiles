@@ -1,24 +1,23 @@
 import { useState, useEffect } from "react";
 
+const autoMessages = [
+  "Hi there",
+  "Need help?",
+  "Looking for tiles?",
+  "Do you need assistance?",
+];
+
 export default function ChatPopup() {
   const [showMessage, setShowMessage] = useState(false);
   const [openChat, setOpenChat] = useState(false);
   const [input, setInput] = useState("");
   const [currentMsg, setCurrentMsg] = useState(0);
 
-  const autoMessages = [
-    "Hi there 👋",
-    "Need help?",
-    "Looking for tiles?",
-    "Do you need assistance?",
-  ];
-
   const [messages, setMessages] = useState([
-    { text: "Hello 👋", sender: "bot" },
+    { text: "Hello", sender: "bot" },
     { text: "How can we help you?", sender: "bot" },
   ]);
 
-  // 👋 Show popup after 2 sec
   useEffect(() => {
     const timer = setTimeout(() => {
       setShowMessage(true);
@@ -27,7 +26,6 @@ export default function ChatPopup() {
     return () => clearTimeout(timer);
   }, []);
 
-  // 🔄 Rotate messages
   useEffect(() => {
     if (!showMessage) return;
 
@@ -38,18 +36,12 @@ export default function ChatPopup() {
     return () => clearInterval(interval);
   }, [showMessage]);
 
-  // 📩 Send message
   const sendMessage = () => {
     if (input.trim() === "") return;
 
-    // show in chat
-    setMessages((prev) => [
-      ...prev,
-      { text: input, sender: "user" },
-    ]);
+    setMessages((prev) => [...prev, { text: input, sender: "user" }]);
 
-    // WhatsApp
-    const phone = "919219975438"; // 👈 change your number
+    const phone = "919219975438";
     const text = encodeURIComponent(input);
 
     window.open(`https://wa.me/${phone}?text=${text}`, "_blank");
@@ -59,7 +51,6 @@ export default function ChatPopup() {
 
   return (
     <>
-      {/* 💬 Floating Button */}
       <div className="fixed bottom-5 right-5 z-50">
         <button
           onClick={() => {
@@ -68,30 +59,23 @@ export default function ChatPopup() {
           }}
           className="bg-green-600 text-white p-4 rounded-full shadow-lg hover:scale-110 transition"
         >
-          💬
+          Chat
         </button>
       </div>
 
-      {/* 👋 Auto Popup */}
       {showMessage && !openChat && (
         <div className="fixed bottom-20 right-5 bg-white px-5 py-3 rounded-xl shadow-lg w-[260px] animate-slideIn">
-          <p className="text-sm font-medium">
-            {autoMessages[currentMsg]}
-          </p>
+          <p className="text-sm font-medium">{autoMessages[currentMsg]}</p>
         </div>
       )}
 
-      {/* 🧾 Chat Box */}
       {openChat && (
         <div className="fixed bottom-20 right-5 w-[320px] bg-white rounded-xl shadow-lg overflow-hidden z-50">
-
-          {/* Header */}
           <div className="bg-green-600 text-white p-3 flex justify-between">
             <span>Support</span>
-            <button onClick={() => setOpenChat(false)}>✖</button>
+            <button onClick={() => setOpenChat(false)}>X</button>
           </div>
 
-          {/* Messages */}
           <div className="p-3 h-[250px] overflow-y-auto space-y-2">
             {messages.map((msg, i) => (
               <div
@@ -107,7 +91,6 @@ export default function ChatPopup() {
             ))}
           </div>
 
-          {/* Input */}
           <div className="border-t p-2 flex">
             <input
               type="text"
@@ -118,11 +101,8 @@ export default function ChatPopup() {
               onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             />
 
-            <button
-              onClick={sendMessage}
-              className="text-green-600 font-bold px-3"
-            >
-              ➤
+            <button onClick={sendMessage} className="text-green-600 font-bold px-3">
+              Send
             </button>
           </div>
         </div>

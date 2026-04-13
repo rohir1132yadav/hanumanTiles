@@ -1,20 +1,30 @@
-const jwt = require("jsonwebtoken");
+import jwt from "jsonwebtoken";
 
-exports.auth = (req, res, next) => {
-  const token = req.headers.authorization;
-  if (!token) return res.status(401).send("No token");
+const JWT_SECRET = process.env.JWT_SECRET || "hanuman-dev-secret";
+
+export function auth(request, response, next) {
+  const authHeader = request.headers.authorization || "";
+  const token = authHeader.startsWith("Bearer ")
+    ? authHeader.slice(7)
+    : authHeader;
+
+  if (!token) {
+    return response.status(401).json({ message: "No token", success: false, error: true });
+  }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    const decoded = jwt.verify(token, JWT_SECRET);
+    request.user = decoded;
     next();
-  } catch {
-    res.status(401).send("Invalid token");
+  } catch (error) {
+    return response.status(401).json({ message: "Invalid token", success: false, error: true });
   }
-};
+}
 
-exports.isAdmin = (req, res, next) => {
-  if (req.user.role !== "admin")
-    return res.status(403).send("Admin only");
+export function isAdmin(request, response, next) {
+  if (request?.user?.role !== "ADMIN") {
+    return response.status(403).json({ message: "Admin only", success: false, error: true });
+  }
   next();
-};
+}
+

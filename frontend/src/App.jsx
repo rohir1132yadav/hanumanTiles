@@ -1,4 +1,4 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import CategoryBar from "./components/TileSlider";
 import Collection from "./components/Collection";
@@ -15,35 +15,35 @@ import Admin from "./pages/Admin";
 import Register from "./pages/Register";
 
 function App() {
+  const location = useLocation();
+  const path = location.pathname.toLowerCase();
+  const isAuthPage = path === "/login" || path === "/register";
+  const isAdminPage = path === "/admin";
+
   return (
     <>
-      
-      <Routes>
-        <Route path="/" element={<Navbar />} />
-        <Route path="/Register" element={<Register />} />
-        
-        <Route path="/login" element={<Login />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/Home" element={<Home />} />
-      </Routes>
-      <CategoryBar />
+      {!isAuthPage && !isAdminPage && <Navbar />}
+      {!isAuthPage && !isAdminPage && <CategoryBar />}
 
       <Routes>
-        {/* Home Page */}
         <Route path="/" element={<Collection />} />
-
         <Route path="/tiles" element={<TilesPage />} />
         <Route path="/marble" element={<MarblePage />} />
         <Route path="/granite" element={<GranitePage />} />
         <Route path="/sanitary" element={<SanitaryPage />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/Register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/admin" element={<Admin />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/Home" element={<Home />} />
       </Routes>
-      <Gallery />
-      <Contact />
-      <ChatPopup />
+
+      {!isAuthPage && !isAdminPage && <Gallery />}
+      {!isAuthPage && !isAdminPage && <Contact />}
+      {!isAuthPage && !isAdminPage && <ChatPopup />}
     </>
   );
 }
 
 export default App;
-
-

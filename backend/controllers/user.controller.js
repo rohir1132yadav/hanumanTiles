@@ -1,18 +1,32 @@
+
 import sendEmail from '../config/sendEmail.js'
 import UserModel from '../models/user.model.js'
 import bcryptjs from 'bcryptjs'
 import verifyEmailTemplate from '../utils/verifyEmailTemplate.js'
-
-
-
-
+import mongoose from 'mongoose'
 
 
 import jwt from 'jsonwebtoken'
 
+const JWT_SECRET = process.env.JWT_SECRET || "hanuman-dev-secret";
+
+function mapFrontendRole(role) {
+    if (role === "ADMIN") return "admin";
+    if (role === "PENDING") return "pending";
+    return "user";
+}
+
 export async function registerUserController(request,response){
     try {
-        const { name, email , password } = request.body
+        if (mongoose.connection.readyState !== 1) {
+            return response.status(503).json({
+                message: "Database is not connected. Please check MongoDB connection.",
+                error: true,
+                success: false
+            })
+        }
+
+        const { name, email , password, role, isAdmin } = request.body
 
         if(!name || !email || !password){
             return response.status(400).json({
@@ -35,10 +49,14 @@ export async function registerUserController(request,response){
         const salt = await bcryptjs.genSalt(10)
         const hashPassword = await bcryptjs.hash(password,salt)
 
+        const wantsAdmin = isAdmin === true || role === "admin";
+        const normalizedRole = wantsAdmin ? "PENDING" : "STAFF";
+
         const payload = {
             name,
             email,
-            password : hashPassword
+            password : hashPassword,
+            role: normalizedRole
         }
 
         const newUser = new UserModel(payload)
@@ -48,7 +66,7 @@ export async function registerUserController(request,response){
 
         const verifyEmail = await sendEmail({
             sendTo : email,
-            subject : "Verify email from blinkeyit",
+            subject : "Verify email from Hanuman Tiles",
             html : verifyEmailTemplate({
                 name,
                 url : VerifyEmailUrl
@@ -56,7 +74,9 @@ export async function registerUserController(request,response){
         })
 
         return response.json({
-            message : "User register successfully",
+            message : normalizedRole === "PENDING"
+                ? "Admin request sent. Wait for approval."
+                : "User register successfully",
             error : false,
             success : true,
             data : save
@@ -107,6 +127,14 @@ export async function verifyEmailController(request,response){
 //login controller
 export async function loginController(request,response){
     try {
+        if (mongoose.connection.readyState !== 1) {
+            return response.status(503).json({
+                message: "Database is not connected. Please check MongoDB connection.",
+                error: true,
+                success: false
+            })
+        }
+
         const { email , password } = request.body
 
 
@@ -146,28 +174,42 @@ export async function loginController(request,response){
             })
         }
 
-        const accesstoken = await generatedAccessToken(user._id)
-        const refreshToken = await genertedRefreshToken(user._id)
+        if (user.role === "PENDING") {
+            return response.status(403).json({
+                message: "Admin request is pending approval.",
+                error: true,
+                success: false
+            })
+        }
 
-        const updateUser = await UserModel.findByIdAndUpdate(user?._id,{
-            last_login_date : new Date()
+        const token = jwt.sign(
+            { _id: user._id, role: user.role },
+            JWT_SECRET,
+            { expiresIn: "7d" }
+        )
+
+        await UserModel.findByIdAndUpdate(user?._id,{
+            lastLogin : new Date()
         })
 
         const cookiesOption = {
             httpOnly : true,
-            secure : true,
-            sameSite : "None"
+            secure : false,
+            sameSite : "Lax"
         }
-        response.cookie('accessToken',accesstoken,cookiesOption)
-        response.cookie('refreshToken',refreshToken,cookiesOption)
+        response.cookie('accessToken', token, cookiesOption)
+
+        const frontendRole = mapFrontendRole(user.role)
 
         return response.json({
             message : "Login successfully",
             error : false,
             success : true,
+            token,
+            role: frontendRole,
             data : {
-                accesstoken,
-                refreshToken
+                token,
+                role: frontendRole
             }
         })
 
@@ -518,5 +560,110 @@ export async function userDetails(request,response){
             error : true,
             success : false
         })
+    }
+}
+
+export async function getPendingAdminRequestsController(request, response) {
+    try {
+        if (mongoose.connection.readyState !== 1) {
+            return response.status(503).json({
+                message: "Database is not connected. Please check MongoDB connection.",
+                error: true,
+                success: false
+            })
+        }
+
+        const pendingUsers = await UserModel.find({ role: "PENDING" })
+            .select("name email role createdAt")
+            .sort({ createdAt: -1 });
+
+        return response.json({
+            message: "Pending admin requests",
+            error: false,
+            success: true,
+            data: pendingUsers
+        });
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+export async function approveAdminRequestController(request, response) {
+    try {
+        if (mongoose.connection.readyState !== 1) {
+            return response.status(503).json({
+                message: "Database is not connected. Please check MongoDB connection.",
+                error: true,
+                success: false
+            })
+        }
+
+        const { id } = request.params;
+        const user = await UserModel.findById(id);
+
+        if (!user) {
+            return response.status(404).json({
+                message: "User not found",
+                error: true,
+                success: false
+            });
+        }
+
+        user.role = "ADMIN";
+        await user.save();
+
+        return response.json({
+            message: "User is now Admin",
+            error: false,
+            success: true
+        });
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
+    }
+}
+
+export async function rejectAdminRequestController(request, response) {
+    try {
+        if (mongoose.connection.readyState !== 1) {
+            return response.status(503).json({
+                message: "Database is not connected. Please check MongoDB connection.",
+                error: true,
+                success: false
+            })
+        }
+
+        const { id } = request.params;
+        const user = await UserModel.findById(id);
+
+        if (!user) {
+            return response.status(404).json({
+                message: "User not found",
+                error: true,
+                success: false
+            });
+        }
+
+        user.role = "STAFF";
+        await user.save();
+
+        return response.json({
+            message: "Admin request rejected",
+            error: false,
+            success: true
+        });
+    } catch (error) {
+        return response.status(500).json({
+            message: error.message || error,
+            error: true,
+            success: false
+        });
     }
 }
