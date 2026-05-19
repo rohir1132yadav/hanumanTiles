@@ -2,16 +2,14 @@ import { Resend } from 'resend';
 import dotenv from 'dotenv'
 dotenv.config()
 
-if (!process.env.RESEND_API) {
-  console.error("RESEND_API is not defined in the environment variables");
-  process.exit(1);
-}
-
-
-const resend = new Resend(process.env.RESEND_API);
+const resend = process.env.RESEND_API ? new Resend(process.env.RESEND_API) : null;
 
 const sendEmail =async({sendTo ,subject ,html})=>{
   try{
+    if (!resend) {
+      throw new Error("RESEND_API is not defined in the environment variables");
+    }
+
     const { data, error } = await resend.emails.send({
     from: 'Hanuman Tiles <onboarding@resend.dev>',
     to: sendTo,

@@ -3,13 +3,15 @@ import dotenv from "dotenv";
 dotenv.config()
 
 if(!process.env.MONGODB_URI){
-  throw new Error(
-    "Please provide MONGODB_URI in the .env file"
-  )
+  console.error("MONGODB_URI is not defined in the environment variables");
 }
 
 async function connectDB(){
     try{
+      if(!process.env.MONGODB_URI){
+        return
+      }
+
       await mongoose.connect(process.env.MONGODB_URI, {
         serverSelectionTimeoutMS: 5000,
         connectTimeoutMS: 5000,
