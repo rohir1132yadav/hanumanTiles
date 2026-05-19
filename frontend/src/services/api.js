@@ -2,10 +2,10 @@ import axios from "axios";
 
 // Create axios instance
 const API = axios.create({
-  baseURL: "http://localhost:5000/api",
+  baseURL: import.meta.env.VITE_API_URL || "/api",
 });
 
-// 🔐 Attach token automatically (VERY IMPORTANT)
+// Attach token automatically (VERY IMPORTANT)
 API.interceptors.request.use((req) => {
   const token = localStorage.getItem("token");
 

@@ -10,6 +10,14 @@ import jwt from 'jsonwebtoken'
 
 const JWT_SECRET = process.env.JWT_SECRET || "hanuman-dev-secret";
 
+function getFrontendUrl(request) {
+    if (process.env.FRONTEND_URL) return process.env.FRONTEND_URL;
+    if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL;
+
+    const protocol = request.get("x-forwarded-proto") || request.protocol;
+    return `${protocol}://${request.get("host")}`;
+}
+
 function mapFrontendRole(role) {
     if (role === "ADMIN") return "admin";
     if (role === "PENDING") return "pending";
@@ -62,7 +70,7 @@ export async function registerUserController(request,response){
         const newUser = new UserModel(payload)
         const save = await newUser.save()
 
-        const VerifyEmailUrl = `${process.env.FRONTEND_URL}/verify-email?code=${save?._id}`
+        const VerifyEmailUrl = `${getFrontendUrl(request)}/verify-email?code=${save?._id}`
 
         const verifyEmail = await sendEmail({
             sendTo : email,
