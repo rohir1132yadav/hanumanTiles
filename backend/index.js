@@ -6,6 +6,7 @@ import cookieParser from 'cookie-parser'
 import morgan from 'morgan'
 import helmet from 'helmet'
 import path from 'path'
+import fs from 'fs'
 import { fileURLToPath } from 'url'
 import connectDB from './config/connectDB.js'
 import userRouter from './routes/user.route.js'
@@ -25,9 +26,12 @@ const __dirname = path.dirname(__filename)
 
 app.set('trust proxy', 1)
 
+// FRONTEND_URL may hold several sites, comma separated
+// (e.g. "https://hanuman-tiles.vercel.app,https://www.hanumantiles.com").
 const allowedOrigins = [
-    process.env.FRONTEND_URL || "http://localhost:5173",
+    ...(process.env.FRONTEND_URL || "").split(",").map((u) => u.trim().replace(/[/]+$/, "")).filter(Boolean),
     "http://localhost:5173",
+    "http://localhost:5174",
     "http://localhost:3000",
 ];
 
@@ -87,7 +91,11 @@ if (process.env.NODE_ENV !== 'production') {
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist')
 const adminDistPath = path.join(__dirname, '..', 'admin', 'dist')
 
-if (process.env.NODE_ENV === 'production') {
+// When the website and ERP are hosted separately (Vercel), the dist folders are not here
+// and this server is API-only.
+const hasBuiltSites = fs.existsSync(path.join(frontendDistPath, 'index.html'))
+
+if (process.env.NODE_ENV === 'production' && hasBuiltSites) {
     // ERP admin panel is served at /erp (built from the admin/ folder)
     app.use('/erp', express.static(adminDistPath))
     app.get(/^\/erp(\/.*)?$/, (request, response) => {

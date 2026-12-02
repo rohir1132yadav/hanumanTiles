@@ -1,10 +1,13 @@
+# Backend API only. The website and ERP panel are hosted on Vercel (see vercel.json).
 services:
   - type: web
-    name: hanuman-tiles
-    env: node
+    name: hanuman-tiles-api
+    runtime: node
     plan: free
-    buildCommand: npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend && npm install --include=dev --prefix admin && npm run build --prefix admin
-    startCommand: npm start --prefix backend
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: NODE_VERSION
         value: 22.12.0
@@ -18,7 +21,10 @@ services:
         generateValue: true
       - key: RESEND_API
         sync: false
+      # Your Vercel address, e.g. https://hanuman-tiles.vercel.app (comma separate if you add a custom domain)
       - key: FRONTEND_URL
         sync: false
       - key: ERP_SETUP_KEY
         sync: false
+      - key: BUSINESS_TIMEZONE
+        value: Asia/Kolkata

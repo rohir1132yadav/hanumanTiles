@@ -48,7 +48,8 @@ function queueEmails(ids, note) {
       const settings = await getSystemSettings();
       if (!settings.notifications?.emailApprovals || !process.env.RESEND_API) return;
       const users = await UserModel.find({ _id: { $in: ids }, deletedAt: null, status: "Active" }).select("email name").lean();
-      const base = process.env.RENDER_EXTERNAL_URL ? `${process.env.RENDER_EXTERNAL_URL}/erp` : "";
+      const site = (process.env.FRONTEND_URL || "").split(",")[0].trim().replace(/[/]+$/, "") || process.env.RENDER_EXTERNAL_URL || "";
+      const base = site ? `${site}/erp` : "";
       for (const u of users) {
         if (!u.email) continue;
         await sendEmail({

@@ -1,11 +1,11 @@
 {
-  "name": "hanuman-tiles-render",
+  "name": "hanuman-tiles",
   "private": true,
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
-    "build": "npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend && npm install --include=dev --prefix admin && npm run build --prefix admin",
+    "build:vercel": "node scripts/build-vercel.mjs",
     "start": "npm start --prefix backend"
   }
 }

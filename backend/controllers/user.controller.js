@@ -12,7 +12,7 @@ const REFRESH_TOKEN_SECRET = process.env.SECRET_KEY_REFRESH_TOKEN || JWT_SECRET;
 // ── Helpers ──
 
 function getFrontendUrl(request) {
-    if (process.env.FRONTEND_URL) return process.env.FRONTEND_URL;
+    if (process.env.FRONTEND_URL) return process.env.FRONTEND_URL.split(",")[0].trim().replace(/[/]+$/, "");
     if (process.env.RENDER_EXTERNAL_URL) return process.env.RENDER_EXTERNAL_URL;
     const protocol = request.get("x-forwarded-proto") || request.protocol;
     return `${protocol}://${request.get("host")}`;
