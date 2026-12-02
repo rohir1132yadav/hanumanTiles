@@ -5,8 +5,8 @@
   "buildCommand": "node scripts/build-vercel.mjs",
   "outputDirectory": "frontend/dist",
   "rewrites": [
-    { "source": "/api/:path*", "destination": "https://hanuman-tiles-api.onrender.com/api/:path*" },
-    { "source": "/uploads/:path*", "destination": "https://hanuman-tiles-api.onrender.com/uploads/:path*" },
+    { "source": "/api/:path*", "destination": "https://hanumantiles-1.onrender.com/api/:path*" },
+    { "source": "/uploads/:path*", "destination": "https://hanumantiles-1.onrender.com/uploads/:path*" },
     { "source": "/erp", "destination": "/erp/index.html" },
     { "source": "/erp/:path*", "destination": "/erp/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
