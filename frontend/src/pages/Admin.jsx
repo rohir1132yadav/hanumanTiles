@@ -1,58 +1,107 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import API from "../services/api";
 
+function Spinner() {
+  return (
+    <div className="flex justify-center py-12">
+      <div className="w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin" />
+    </div>
+  );
+}
+
 export default function Admin() {
+  const navigate = useNavigate();
   const [products, setProducts] = useState([]);
   const [pendingUsers, setPendingUsers] = useState([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [loadingProducts, setLoadingProducts] = useState(true);
+  const [loadingUsers, setLoadingUsers] = useState(true);
   const [newTile, setNewTile] = useState({
     name: "",
     brand: "",
     type: "Ceramic",
     size: "600x600",
+    finish: "Glossy",
+    color: "",
     pricePerPiece: "",
     totalQuantity: "",
+    image: null,
   });
   const [stockChanges, setStockChanges] = useState({});
   const [priceChanges, setPriceChanges] = useState({});
+
+  const [actionLoading, setActionLoading] = useState({});
 
   const filteredProducts = products.filter((p) =>
     p.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const fetchProducts = async () => {
+    setLoadingProducts(true);
     try {
       const res = await API.get("/products");
-      setProducts(res.data || []);
+      // ERP products are managed in the ERP at /erp, not on this page.
+      setProducts((res.data || []).filter((p) => p.source !== "erp"));
     } catch (error) {
       alert(error?.response?.data?.message || "Failed to load products");
+    } finally {
+      setLoadingProducts(false);
     }
   };
 
   const fetchPendingRequests = async () => {
+    setLoadingUsers(true);
     try {
       const res = await API.get("/user/admin/pending");
       setPendingUsers(res?.data?.data || []);
     } catch {
       setPendingUsers([]);
+    } finally {
+      setLoadingUsers(false);
     }
   };
 
   useEffect(() => {
+    if (localStorage.getItem("role") !== "admin") {
+      navigate("/login", { replace: true });
+      return;
+    }
+
     const initializeAdminPage = async () => {
       await Promise.all([fetchProducts(), fetchPendingRequests()]);
     };
 
     initializeAdminPage();
-  }, []);
+  }, [navigate]);
+
+  const withActionLoading = (id, fn) => async () => {
+    setActionLoading((prev) => ({ ...prev, [id]: true }));
+    try {
+      await fn();
+    } finally {
+      setActionLoading((prev) => ({ ...prev, [id]: false }));
+    }
+  };
 
   const addTile = async (e) => {
     e.preventDefault();
     try {
-      const res = await API.post("/products", {
-        ...newTile,
-        pricePerPiece: Number(newTile.pricePerPiece),
-        totalQuantity: Number(newTile.totalQuantity),
+      const formData = new FormData();
+      formData.append("name", newTile.name);
+      formData.append("brand", newTile.brand);
+      formData.append("type", newTile.type);
+      formData.append("size", newTile.size);
+      formData.append("finish", newTile.finish);
+      formData.append("color", newTile.color);
+      formData.append("pricePerPiece", Number(newTile.pricePerPiece));
+      formData.append("totalQuantity", Number(newTile.totalQuantity));
+      if (newTile.image) {
+        formData.append("image", newTile.image);
+      }
+
+      const res = await API.post("/products", formData, {
+        headers: { "Content-Type": "multipart/form-data" },
       });
       alert(res?.data?.message || "Tile added successfully");
       setNewTile({
@@ -60,9 +109,13 @@ export default function Admin() {
         brand: "",
         type: "Ceramic",
         size: "600x600",
+        finish: "Glossy",
+        color: "",
         pricePerPiece: "",
         totalQuantity: "",
+        image: null,
       });
+      e.target.reset();
       fetchProducts();
     } catch (error) {
       alert(error?.response?.data?.message || "Failed to add tile");
@@ -123,8 +176,8 @@ export default function Admin() {
     <div className="min-h-screen bg-slate-100 p-4 sm:p-8">
       <div className="max-w-6xl mx-auto space-y-6">
         <div className="bg-white rounded-2xl shadow p-6">
-          <h1 className="text-2xl font-bold mb-2">Tiles Stock Management</h1>
-          <p className="text-slate-600 mb-5">Add tiles, track stock, and update quantities.</p>
+          <h1 className="text-2xl font-bold mb-2">Inventory Management</h1>
+          <p className="text-slate-600 mb-5">Add tiles, track stock, and update prices.</p>
 
           <div className="flex flex-col sm:flex-row gap-3 mb-4 sm:items-center sm:justify-between">
             <input
@@ -161,10 +214,25 @@ export default function Admin() {
               <option value="Vitrified">Vitrified</option>
               <option value="Porcelain">Porcelain</option>
             </select>
+            <select
+              value={newTile.finish}
+              onChange={(e) => setNewTile({ ...newTile, finish: e.target.value })}
+              className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
+            >
+              <option value="Glossy">Glossy</option>
+              <option value="Matte">Matte</option>
+              <option value="Rustic">Rustic</option>
+            </select>
             <input
               placeholder="Size (e.g. 600x600)"
               value={newTile.size}
               onChange={(e) => setNewTile({ ...newTile, size: e.target.value })}
+              className="rounded-lg border border-slate-300 px-3 py-2"
+            />
+            <input
+              placeholder="Color"
+              value={newTile.color}
+              onChange={(e) => setNewTile({ ...newTile, color: e.target.value })}
               className="rounded-lg border border-slate-300 px-3 py-2"
             />
             <input
@@ -183,6 +251,13 @@ export default function Admin() {
               onChange={(e) => setNewTile({ ...newTile, totalQuantity: e.target.value })}
               className="rounded-lg border border-slate-300 px-3 py-2"
             />
+            <input
+              type="file"
+              accept="image/*"
+              required
+              onChange={(e) => setNewTile({ ...newTile, image: e.target.files?.[0] || null })}
+              className="rounded-lg border border-slate-300 px-3 py-2 bg-white"
+            />
             <button
               type="submit"
               className="md:col-span-3 bg-emerald-600 text-white rounded-lg py-2 font-semibold hover:bg-emerald-700"
@@ -191,120 +266,150 @@ export default function Admin() {
             </button>
           </form>
 
-          <div className="space-y-3">
-            {filteredProducts.map((p) => (
-              <div key={p._id} className="border border-slate-200 rounded-xl p-4">
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-                  <div>
-                    <p className="font-semibold text-slate-900">{p.name}</p>
-                    <p className="text-sm text-slate-600">
-                      {p.brand} | {p.type} | {p.size}
-                    </p>
-                    <p className="text-sm text-slate-700">Price: Rs. {p.pricePerPiece}</p>
-                    <p className="text-sm font-medium text-slate-900">
-                      Available: {p.availableQuantity}
-                    </p>
+          {loadingProducts ? (
+            <Spinner />
+          ) : (
+            <div className="space-y-3">
+              {filteredProducts.map((p) => (
+                <div key={p._id} className="border border-slate-200 rounded-xl p-4">
+                  <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div className="flex gap-3">
+                      {p.imageUrl && (
+                        <img
+                          src={p.imageUrl}
+                          alt={p.name}
+                          className="h-20 w-20 rounded-lg object-cover border border-slate-200"
+                        />
+                      )}
+                      <div>
+                        <p className="font-semibold text-slate-900">{p.name}</p>
+                      <p className="text-sm text-slate-600">
+                        {p.brand} | {p.type} | {p.size}
+                      </p>
+                        {(p.finish || p.color) && (
+                          <p className="text-sm text-slate-600">
+                            {[p.finish, p.color].filter(Boolean).join(" | ")}
+                          </p>
+                        )}
+                      <p className="text-sm text-slate-700">Price: Rs. {p.pricePerPiece}</p>
+                      <p className="text-sm font-medium text-slate-900">
+                        Available: {p.availableQuantity}
+                      </p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={withActionLoading(`sell-${p._id}`, () =>
+                        updateStock(
+                          p._id,
+                          -Math.abs(Number(stockChanges[p._id] || 1))
+                        )
+                      )}
+                      disabled={actionLoading[`sell-${p._id}`]}
+                      className="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {actionLoading[`sell-${p._id}`] ? "..." : "Sell Qty"}
+                    </button>
+                      <input
+                        type="number"
+                        placeholder="Qty"
+                        className="w-20 rounded-lg border border-slate-300 px-2 py-2"
+                        value={stockChanges[p._id] || ""}
+                        onChange={(e) =>
+                          setStockChanges((prev) => ({ ...prev, [p._id]: e.target.value }))
+                        }
+                      />
+                      <button
+                        type="button"
+                        onClick={withActionLoading(`add-${p._id}`, () => updateStock(p._id, Number(stockChanges[p._id] || 0)))}
+                        disabled={actionLoading[`add-${p._id}`]}
+                        className="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                      >
+                        {actionLoading[`add-${p._id}`] ? "..." : "Add Qty"}
+                      </button>
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updateStock(
-                        p._id,
-                        -Math.abs(Number(stockChanges[p._id] || 1))
-                      )
-                    }
-                    className="px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700"
-                  >
-                    Sell Qty
-                  </button>
+                  <div className="mt-3 flex items-center gap-2">
                     <input
                       type="number"
-                      placeholder="Qty"
-                      className="w-20 rounded-lg border border-slate-300 px-2 py-2"
-                      value={stockChanges[p._id] || ""}
+                      min="0"
+                      placeholder="New price"
+                      className="w-28 rounded-lg border border-slate-300 px-2 py-2"
+                      value={priceChanges[p._id] || ""}
                       onChange={(e) =>
-                        setStockChanges((prev) => ({ ...prev, [p._id]: e.target.value }))
+                        setPriceChanges((prev) => ({ ...prev, [p._id]: e.target.value }))
                       }
                     />
                     <button
                       type="button"
-                      onClick={() => updateStock(p._id, Number(stockChanges[p._id] || 0))}
-                      className="px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                      onClick={withActionLoading(`price-${p._id}`, () =>
+                        updatePrice(
+                          p._id,
+                          priceChanges[p._id] !== undefined && priceChanges[p._id] !== ""
+                            ? priceChanges[p._id]
+                            : p.pricePerPiece
+                        )
+                      )}
+                      disabled={actionLoading[`price-${p._id}`]}
+                      className="px-3 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
-                      Add Qty
+                      {actionLoading[`price-${p._id}`] ? "..." : "Update Price"}
                     </button>
                   </div>
                 </div>
-
-                <div className="mt-3 flex items-center gap-2">
-                  <input
-                    type="number"
-                    min="0"
-                    placeholder="New price"
-                    className="w-28 rounded-lg border border-slate-300 px-2 py-2"
-                    value={priceChanges[p._id] || ""}
-                    onChange={(e) =>
-                      setPriceChanges((prev) => ({ ...prev, [p._id]: e.target.value }))
-                    }
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      updatePrice(
-                        p._id,
-                        priceChanges[p._id] !== undefined && priceChanges[p._id] !== ""
-                          ? priceChanges[p._id]
-                          : p.pricePerPiece
-                      )
-                    }
-                    className="px-3 py-2 rounded-lg bg-amber-600 text-white hover:bg-amber-700"
-                  >
-                    Update Price
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+              {filteredProducts.length === 0 && (
+                <p className="text-slate-500 text-center py-6">No products found.</p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="bg-white rounded-2xl shadow p-6">
           <h2 className="text-xl font-bold mb-2">Pending Admin Requests</h2>
           <p className="text-slate-600 mb-5">Approve or reject admin access requests.</p>
 
-          {pendingUsers.length === 0 && <p className="text-slate-500">No pending requests.</p>}
+          {loadingUsers ? (
+            <Spinner />
+          ) : pendingUsers.length === 0 ? (
+            <p className="text-slate-500">No pending requests.</p>
+          ) : (
+            <div className="space-y-3">
+              {pendingUsers.map((user) => (
+                <div
+                  key={user._id}
+                  className="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">{user.name}</p>
+                    <p className="text-sm text-slate-600">{user.email}</p>
+                  </div>
 
-          <div className="space-y-3">
-            {pendingUsers.map((user) => (
-              <div
-                key={user._id}
-                className="border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
-              >
-                <div>
-                  <p className="font-semibold text-slate-900">{user.name}</p>
-                  <p className="text-sm text-slate-600">{user.email}</p>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={withActionLoading(`approve-${user._id}`, () => approveUser(user._id))}
+                      disabled={actionLoading[`approve-${user._id}`]}
+                      className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {actionLoading[`approve-${user._id}`] ? "..." : "Approve"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={withActionLoading(`reject-${user._id}`, () => rejectUser(user._id))}
+                      disabled={actionLoading[`reject-${user._id}`]}
+                      className="px-4 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {actionLoading[`reject-${user._id}`] ? "..." : "Reject"}
+                    </button>
+                  </div>
                 </div>
-
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => approveUser(user._id)}
-                    className="px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700"
-                  >
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => rejectUser(user._id)}
-                    className="px-4 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700"
-                  >
-                    Reject
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
     </div>

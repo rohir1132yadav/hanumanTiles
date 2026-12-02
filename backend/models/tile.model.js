@@ -39,6 +39,7 @@ const tileSchema = new mongoose.Schema({
   thickness: String,
   color: String,
   pattern: String,
+  imageUrl: String,
 
   pricing: {
     pricePerPiece: {

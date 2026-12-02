@@ -10,6 +10,13 @@ import { fileURLToPath } from 'url'
 import connectDB from './config/connectDB.js'
 import userRouter from './routes/user.route.js'
 import productRouter from './routes/product.route.js'
+import mongoose from 'mongoose'
+import erpRouter from './erp/routes.js'
+import { ensureDefaultRoles } from './erp/seed/seedRoles.js'
+import { ensureCatalogDefaults } from './erp/seed/seedCatalog.js'
+import { ensureAccountingDefaults } from './erp/services/accountingService.js'
+import { getSystemSettings } from './erp/services/settingsService.js'
+import { startJobs } from './erp/services/jobsService.js'
 
 
 const app = express()
@@ -18,10 +25,34 @@ const __dirname = path.dirname(__filename)
 
 app.set('trust proxy', 1)
 
+const allowedOrigins = [
+    process.env.FRONTEND_URL || "http://localhost:5173",
+    "http://localhost:5173",
+    "http://localhost:3000",
+];
+
+// In production, allow the Render domain as well
+if (process.env.RENDER_EXTERNAL_URL) {
+    allowedOrigins.push(process.env.RENDER_EXTERNAL_URL);
+}
+
 app.use(
     cors({
         credentials: true,
-        origin: process.env.FRONTEND_URL || "http://localhost:5173",
+        origin: function (origin, callback) {
+            // Allow requests with no origin (server-to-server, mobile apps, curl, etc.)
+            if (!origin || allowedOrigins.includes(origin)) {
+                callback(null, true);
+            } else {
+                // In production, be strict; in dev, be permissive
+                if (process.env.NODE_ENV === 'production') {
+                    console.warn("Blocked by CORS:", origin);
+                    callback(new Error("Not allowed by CORS"));
+                } else {
+                    callback(null, true);
+                }
+            }
+        },
     })
 )
 app.use(express.json());
@@ -41,10 +72,28 @@ app.get("/api/health",(request,response)=>{
 
 app.use('/api/user',userRouter)
 app.use('/api/products', productRouter)
+app.use('/api/erp', erpRouter)
+
+// Serve uploaded files (avatars, etc.)
+const uploadsPath = path.join(__dirname, 'uploads');
+app.use('/uploads', express.static(uploadsPath));
+
+// Website product photos (frontend/public/images). In production they are inside frontend/dist;
+// in development this lets the admin panel show them too.
+if (process.env.NODE_ENV !== 'production') {
+    app.use('/images', express.static(path.join(__dirname, '..', 'frontend', 'public', 'images')))
+}
 
 const frontendDistPath = path.join(__dirname, '..', 'frontend', 'dist')
+const adminDistPath = path.join(__dirname, '..', 'admin', 'dist')
 
 if (process.env.NODE_ENV === 'production') {
+    // ERP admin panel is served at /erp (built from the admin/ folder)
+    app.use('/erp', express.static(adminDistPath))
+    app.get(/^\/erp(\/.*)?$/, (request, response) => {
+        response.sendFile(path.join(adminDistPath, 'index.html'))
+    })
+
     app.use(express.static(frontendDistPath))
 
     app.get(/.*/, (request, response) => {
@@ -62,4 +111,16 @@ app.listen(PORT, () => {
     console.log("Server is running", PORT)
 })
 
-connectDB()
+// Create the default ERP roles once MongoDB is connected (safe to run every start).
+// Roles first: the default approval rules refer to them.
+mongoose.connection.on('connected', async () => {
+    await ensureDefaultRoles()
+    await ensureCatalogDefaults()
+    await ensureAccountingDefaults()
+    await getSystemSettings()
+    // Hourly reminders + daily automatic backup (Phase 10)
+    startJobs()
+})
+
+
+connectDB();

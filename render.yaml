@@ -3,7 +3,7 @@ services:
     name: hanuman-tiles
     env: node
     plan: free
-    buildCommand: npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend
+    buildCommand: npm install --prefix backend && npm install --include=dev --prefix frontend && npm run build --prefix frontend && npm install --include=dev --prefix admin && npm run build --prefix admin
     startCommand: npm start --prefix backend
     envVars:
       - key: NODE_VERSION
@@ -19,4 +19,6 @@ services:
       - key: RESEND_API
         sync: false
       - key: FRONTEND_URL
+        sync: false
+      - key: ERP_SETUP_KEY
         sync: false

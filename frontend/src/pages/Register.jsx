@@ -15,8 +15,13 @@ export default function Register() {
     e.preventDefault();
 
     try {
-      const res = await API.post("/user/register", form);
+      const registerPayload = {
+        ...form,
+        role: form.isAdmin ? "admin" : "user",
+      };
+      const res = await API.post("/user/register", registerPayload);
       alert(res?.data?.message || "Registered successfully");
+
       navigate("/login");
     } catch (error) {
       alert(error?.response?.data?.message || "Register failed");

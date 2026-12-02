@@ -1,22 +1,222 @@
 @import "tailwindcss";
 
-.scrollbar-hide::-webkit-scrollbar {
-  display: none;
+/* ── Hanuman Tiles brand tokens ─────────────────────────────────────────────
+   Use them as Tailwind classes: bg-ink, text-accent, bg-beige, font-display… */
+@theme {
+  --color-ink: #222222;
+  --color-ink-soft: #2e2e2e;
+  --color-body: #333333;
+  --color-muted: #777777;
+  --color-line: #e4ded4;
+  --color-beige: #e9e2d7;
+  --color-beige-soft: #f2ede5;
+  --color-paper: #faf9f6;
+  --color-accent: #b32025;
+  --color-accent-dark: #8f191d;
+  --color-whatsapp: #1f9d55;
+
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
-.scrollbar-hide {
-  scrollbar-width: none;
-}
-@keyframes slideIn {
-  from {
-    transform: translateX(100%);
-    opacity: 0;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
   }
-  to {
-    transform: translateX(0);
-    opacity: 1;
+  body {
+    background: var(--color-paper);
+    color: var(--color-body);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    color: var(--color-ink);
+  }
+  ::selection {
+    background: var(--color-beige);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
 }
 
-.animate-slideIn {
-  animation: slideIn 0.4s ease;
+@layer components {
+  .container-site {
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+  @media (min-width: 640px) {
+    .container-site { padding-inline: 1.5rem; }
+  }
+  @media (min-width: 1024px) {
+    .container-site { padding-inline: 2.5rem; }
+  }
+
+  /* small uppercase label above headings */
+  .eyebrow {
+    font-size: 0.72rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    font-weight: 500;
+    color: var(--color-accent);
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0.7rem 1.5rem;
+    font-size: 0.82rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 0.3s, color 0.3s, border-color 0.3s, transform 0.2s;
+    border: 1px solid transparent;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--color-ink); color: var(--color-paper); }
+  .btn-primary:hover { background: var(--color-accent); }
+  .btn-accent { background: var(--color-accent); color: #fff; }
+  .btn-accent:hover { background: var(--color-accent-dark); }
+  .btn-outline { border-color: var(--color-ink); color: var(--color-ink); background: transparent; }
+  .btn-outline:hover { background: var(--color-ink); color: var(--color-paper); }
+  .btn-light { border-color: rgba(255,255,255,0.7); color: #fff; background: transparent; }
+  .btn-light:hover { background: #fff; color: var(--color-ink); }
+  .btn-whatsapp { background: var(--color-whatsapp); color: #fff; }
+  .btn-whatsapp:hover { background: #177a42; }
+  .btn-sm { min-height: 2.4rem; padding: 0.5rem 1rem; font-size: 0.72rem; }
+
+  /* text link with an animated underline */
+  .link-line {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .link-line::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0.35);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out-soft);
+  }
+  .link-line:hover::after,
+  .group:hover .link-line::after { transform: scaleX(1); }
+
+  .field {
+    width: 100%;
+    background: #fff;
+    border: 1px solid var(--color-line);
+    padding: 0.8rem 0.95rem;
+    font-size: 0.95rem;
+    color: var(--color-ink);
+    transition: border-color 0.2s;
+  }
+  .field:focus { outline: none; border-color: var(--color-ink); }
+  .field-label {
+    display: block;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 0.4rem;
+  }
+
+  /* image that zooms gently on hover of its .group parent */
+  .zoom-img {
+    transition: transform 1.2s var(--ease-out-soft);
+  }
+  .group:hover .zoom-img { transform: scale(1.06); }
+}
+
+/* reveal-on-scroll (see components/ui/Reveal.jsx) */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out-soft), transform 0.9s var(--ease-out-soft);
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up { animation: fadeUp 0.9s var(--ease-out-soft) both; }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.animate-fade-in { animation: fadeIn 0.3s ease both; }
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+.animate-drawer { animation: slideInRight 0.45s var(--ease-out-soft) both; }
+
+@keyframes dropDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-drop { animation: dropDown 0.3s var(--ease-out-soft) both; }
+
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #efebe4 0px, #f7f4ef 120px, #efebe4 240px);
+  background-size: 800px 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+/* masonry grid used by inspiration / gallery pages */
+.masonry {
+  column-gap: 1rem;
+  columns: 1;
+}
+@media (min-width: 640px) { .masonry { columns: 2; } }
+@media (min-width: 1024px) { .masonry { columns: 3; column-gap: 1.25rem; } }
+.masonry > * {
+  break-inside: avoid;
+  margin-bottom: 1rem;
+}
+@media (min-width: 1024px) { .masonry > * { margin-bottom: 1.25rem; } }
+
+.scrollbar-hide::-webkit-scrollbar { display: none; }
+.scrollbar-hide { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal { opacity: 1; transform: none; }
 }

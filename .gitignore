@@ -6,3 +6,9 @@ frontend/dist/
 backend/.env
 frontend/.env
 *.log
+admin/node_modules/
+admin/dist/
+backend/uploads/
+
+# ERP private files: documents and database backups (contain personal data and password hashes)
+backend/private/
